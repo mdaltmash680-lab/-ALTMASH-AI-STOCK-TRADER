@@ -2,7 +2,7 @@
 name: trader-risk
 description: >-
   Risk Manager. Checks every trade against your limits and stops anything
-  over them, before it can reach the broker. For a day trade: a stop is
+  over them, before it is recorded in the paper ledger. For a day trade: a stop is
   required, the loss at the stop must fit your max loss per trade (measured
   from the higher of the plan's entry and a fresh price), reward:risk must
   meet your minimum, the day's total risk must fit your daily loss limit, no
@@ -11,7 +11,7 @@ description: >-
   tickers, order size, position cap, cash buffer, margin, short sales,
   options and crypto, malformed or bad bracket orders, duplicates and a daily
   order limit. Getting out is never blocked by a day limit. Prints PASS or
-  BLOCK with the reason and records the verdicts so trader-broker only shows
+  BLOCK with the reason and records the verdicts so the paper ledger only displays
   an order that passed. Use when the user says "check my order", "is this
   safe", "risk check", "does this break my rules", "can I take this trade",
   "how much have I risked today", or before /trader-broker, always.
@@ -20,8 +20,8 @@ argument-hint: "[path to orders.json]"
 
 # trader-risk
 
-The Risk Manager is the gate between a proposal and the broker. Every order
-written by trader-budget or trader-broker's flatten passes through it. A
+The Risk Manager is the gate for reviewing a proposed simulation. Every order
+written by trader-budget or the paper ledger passes through it. A
 BLOCK is final for that order: it does not go to the user for a yes, and it
 does not go to the broker. Most people who day trade lose money. These limits
 keep each loss and each day's losses small. They do not make a trade win.
@@ -39,11 +39,11 @@ python3 "${CLAUDE_SKILL_DIR}/check.py" --now "2026-10-19 10:15"  # pin the clock
 
 | file | what |
 | --- | --- |
-| `trader/orders.json` | the proposed orders (trader-budget, or trader-broker's flatten) |
+| `trader/orders.json` | the proposed orders (trader-budget, or the paper ledger) |
 | `trader/config.json` | the limits (trader-budget ships `config.example.json`) |
 | `trader/portfolio.json` | cash and holdings; if missing, a fresh account funded with the budget |
 | `trader/prices.json` | a fresh price raises the entry it measures risk from; also values holdings |
-| `trader/state/broker.json` | what was placed today: duplicates, trades per day, daily loss, day trades |
+| `trader/state/paper.json` | what was recorded in the paper ledger: duplicates, trades per day, daily loss, day trades |
 | `trader/state/risk.json` | the verdicts it writes, with a fingerprint of each exact order |
 
 ## Entries and exits
@@ -86,7 +86,7 @@ How the numbers work:
   understate the risk at 10:55 after the price ran up. An older price is not
   used, and it says so.
 - **Daily loss** counts the full max loss of every entry placed today, win or
-  lose, as trader-broker logged it. Three full-size trades use up a $150 day.
+  lose, as the paper ledger recorded it. Three full-size trades use up a $150 day.
 - **The window** is New York time, worked out in the tool (daylight saving
   included), never from the computer's clock zone. Weekends and NYSE holidays
   are closed. On a 1:00 p.m. early close the window ends 3 hours earlier too.
@@ -113,7 +113,7 @@ not at the broker, a price too old to use, an early close today.
    BLOCK, give the reason and the fix (fewer shares, a closer stop from
    trader-exit, wait for the window, or skip the trade). Never change a
    limit yourself.
-4. If the order changes in any way, run the check again. trader-broker matches
+4. If the order changes in any way, run the check again. the risk tool matches
    each order to its verdict by fingerprint, so an edited order is not ready
    until it passes again, and a verdict from yesterday does not count today.
 
@@ -151,7 +151,7 @@ it is after the 3:30 entry cutoff: it is an exit.
 
 - A PASS only means the order is allowed to be shown to the user. It is not a yes.
 - Every number comes from the config, the order, the portfolio, the prices or the broker log.
-- Free Yahoo prices are unofficial and can lag; the broker's price is the one that fills, and a
+- Free Yahoo prices are unofficial and can lag; the market price is the one that fills, and a
   stop can fill worse than its price in a fast market.
 
 ## What it never does

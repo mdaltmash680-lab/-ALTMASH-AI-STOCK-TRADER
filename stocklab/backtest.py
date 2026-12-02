@@ -14,12 +14,15 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
         raise ValueError("Invalid capital or risk settings")
     if not (0 < stop_pct < 1 and target_pct > 0):
         raise ValueError("Invalid stop/target settings")
-    rows = sorted(rows, key=lambda x: str(x["date"]))
+    if commission_bps < 0 or slippage_bps < 0:
+        raise ValueError("Costs cannot be negative")
+    rows = validate_rows(rows)
     closes = [float(r["close"]) for r in rows]
     e20, e50, rs = ema(closes, 20), ema(closes, 50), rsi(closes, 14)
     cash, qty, entry, entry_date = float(initial_cash), 0.0, 0.0, None
     trades, equity = [], []
     costs_rate = (commission_bps + slippage_bps) / 10_000
+
     def close_position(date, raw_price, reason):
         nonlocal cash, qty, entry, entry_date
         fill = raw_price * (1 - slippage_bps/10_000)
@@ -31,10 +34,10 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                        "exit": round(fill,4), "quantity": round(qty,6), "pnl": round(pnl,2),
                        "return_pct": round(pnl/(entry*qty)*100,3) if qty else 0, "reason": reason})
         qty, entry, entry_date = 0.0, 0.0, None
+
     for i, bar in enumerate(rows):
         date = str(bar["date"])
         op, hi, lo, cl = (float(bar[k]) for k in ("open","high","low","close"))
-        # Exit risk levels are active from the session after entry; conservative stop-first if both hit.
         if qty:
             stop, target = entry*(1-stop_pct), entry*(1+target_pct)
             if lo <= stop:
@@ -43,7 +46,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                 close_position(date, max(op, target), "target")
             elif i > 0 and e20[i-1] is not None and closes[i-1] < e20[i-1]:
                 close_position(date, op, "ema_exit")
-        # Signal is based only on the previous completed bar; fill at current open.
+        # Only the previous completed daily bar can generate this session's entry.
         if not qty and i > 0 and e20[i-1] is not None and e50[i-1] is not None and rs[i-1] is not None:
             signal = closes[i-1] > e20[i-1] > e50[i-1] and 50 <= rs[i-1] <= 70
             if signal and op > 0:
@@ -60,26 +63,39 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
     if qty:
         close_position(str(rows[-1]["date"]), float(rows[-1]["close"]), "end_of_test")
         equity[-1]["equity"] = round(cash, 2)
-    first_fill = float(rows[0]["open"]) * (1 + slippage_bps/10_000)\n    last_fill = float(rows[-1]["close"]) * (1 - slippage_bps/10_000)\n    benchmark_qty = initial_cash / (first_fill * (1 + commission_bps/10_000))\n    benchmark_final = benchmark_qty * last_fill * (1 - commission_bps/10_000)\n    return {"initial_cash": round(initial_cash,2), "final_equity": round(cash,2),\n            "buy_and_hold_final_equity": round(benchmark_final,2),\n            "buy_and_hold_return_pct": round((benchmark_final/initial_cash-1)*100,3),\n            "strategy_minus_buy_hold_pct_points": round((cash-benchmark_final)/initial_cash*100,3),
+
+    first_fill = float(rows[0]["open"]) * (1 + slippage_bps/10_000)
+    last_fill = float(rows[-1]["close"]) * (1 - slippage_bps/10_000)
+    benchmark_qty = initial_cash / (first_fill * (1 + commission_bps/10_000))
+    benchmark_final = benchmark_qty * last_fill * (1 - commission_bps/10_000)
+    return {"initial_cash": round(initial_cash,2), "final_equity": round(cash,2),
+            "buy_and_hold_final_equity": round(benchmark_final,2),
+            "buy_and_hold_return_pct": round((benchmark_final/initial_cash-1)*100,3),
+            "strategy_minus_buy_hold_pct_points": round((cash-benchmark_final)/initial_cash*100,3),
             "total_return_pct": round((cash/initial_cash-1)*100,3),
             "max_drawdown_pct": _max_drawdown(equity),
             "sharpe_daily_annualized": _sharpe(equity),
-            "trade_count": len(trades), "win_rate_pct": round(100*sum(t["pnl"]>0 for t in trades)/len(trades),2) if trades else 0.0,
-            "profit_factor": _profit_factor(trades), "cost_assumption_bps_per_side": commission_bps+slippage_bps,
+            "trade_count": len(trades),
+            "win_rate_pct": round(100*sum(t["pnl"]>0 for t in trades)/len(trades),2) if trades else 0.0,
+            "profit_factor": _profit_factor(trades),
+            "cost_assumption_bps_per_side": commission_bps+slippage_bps,
             "trades": trades, "equity_curve": equity,
             "warning": "Illustrative daily-bar simulation; not a forecast. No survivorship-bias, corporate-action, tax or intraday-fill guarantee."}
 
 def _max_drawdown(points):
     peak, worst = 0.0, 0.0
     for p in points:
-        value = float(p["equity"]); peak = max(peak, value)
-        if peak: worst = min(worst, value/peak-1)
+        value = float(p["equity"])
+        peak = max(peak, value)
+        if peak:
+            worst = min(worst, value/peak-1)
     return round(worst*100,3)
 
 def _sharpe(points):
     values = [float(p["equity"]) for p in points]
     returns = [values[i]/values[i-1]-1 for i in range(1,len(values)) if values[i-1]]
-    if len(returns)<2: return 0.0
+    if len(returns)<2:
+        return 0.0
     mean = sum(returns)/len(returns)
     variance = sum((x-mean)**2 for x in returns)/(len(returns)-1)
     return round(mean/sqrt(variance)*sqrt(252),3) if variance>0 else 0.0

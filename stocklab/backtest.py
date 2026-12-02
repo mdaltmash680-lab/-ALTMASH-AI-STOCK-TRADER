@@ -2,6 +2,7 @@
 from __future__ import annotations
 from math import sqrt
 from .indicators import ema, rsi
+from .data import validate_rows
 
 def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                  risk_per_trade: float = 0.01, max_allocation: float = 0.95,
@@ -59,7 +60,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
     if qty:
         close_position(str(rows[-1]["date"]), float(rows[-1]["close"]), "end_of_test")
         equity[-1]["equity"] = round(cash, 2)
-    return {"initial_cash": round(initial_cash,2), "final_equity": round(cash,2),
+    first_fill = float(rows[0]["open"]) * (1 + slippage_bps/10_000)\n    last_fill = float(rows[-1]["close"]) * (1 - slippage_bps/10_000)\n    benchmark_qty = initial_cash / (first_fill * (1 + commission_bps/10_000))\n    benchmark_final = benchmark_qty * last_fill * (1 - commission_bps/10_000)\n    return {"initial_cash": round(initial_cash,2), "final_equity": round(cash,2),\n            "buy_and_hold_final_equity": round(benchmark_final,2),\n            "buy_and_hold_return_pct": round((benchmark_final/initial_cash-1)*100,3),\n            "strategy_minus_buy_hold_pct_points": round((cash-benchmark_final)/initial_cash*100,3),
             "total_return_pct": round((cash/initial_cash-1)*100,3),
             "max_drawdown_pct": _max_drawdown(equity),
             "sharpe_daily_annualized": _sharpe(equity),

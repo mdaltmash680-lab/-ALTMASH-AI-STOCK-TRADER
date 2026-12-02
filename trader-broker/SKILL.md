@@ -58,7 +58,7 @@ their own estimates, and do not mistake this ledger for a broker statement.
 
 - No broker SDK or broker API is imported.
 - No HTTP or network client is used by this module.
-- No `approve`, `result`, `flatten` or order-submission command exists.
+- No order-submission command exists. No `approve`, `result` or `flatten` command exists.
 - A simulated fill is manually entered and clearly labelled SIMULATION.
 - Insufficient simulated cash and insufficient shares are rejected.
 - The module cannot confirm a real fill or the status of a real account.

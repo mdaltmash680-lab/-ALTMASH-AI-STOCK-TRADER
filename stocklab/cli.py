@@ -92,7 +92,7 @@ def main():
         notification = send_alert_webhook(events)
         payload = {"events": events, "notification": notification, "latest_available_closes": prices, "data_errors": errors,
                    "interval": args.interval,
-                   "note": "On-demand check only; Yahoo data may be delayed. No background or push notification."}
+                   "note": "On-demand check only; Yahoo data may be delayed. Optional HTTPS webhook notification is sent only when ALTMASH_NOTIFY_URL is configured."}
         target = out / "price-alerts.json"
         target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         print(json.dumps(payload, indent=2))

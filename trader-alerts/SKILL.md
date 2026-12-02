@@ -78,8 +78,8 @@ close, so "flat by close" at 15:55 rings at 12:55 on those days.
 - `stooq`: `stooq.com/q/l/?s=tsla.us&f=sd2t2ohlcv&h&e=csv`, Stooq's free CSV.
   It answered 404 on 2026-10-13; the parser stays for when it is back.
 - Free quotes are unofficial, delayed and can lag. They are fine for alerts
-  and for checking a size, not for timing an order. The broker's price is the
-  one that fills. Each price in `trader/prices.json` keeps its quote time, and
+  and for checking a size, not for timing an order. This project does not
+  execute orders or verify real fills. Each price in `trader/prices.json` keeps its quote time, and
   trader-risk only uses one under 15 minutes old.
 - If public quote sources are unavailable, mark the quote as unavailable. Do not connect a broker or invent a replacement price.
 

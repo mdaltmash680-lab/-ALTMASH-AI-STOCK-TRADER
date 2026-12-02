@@ -45,8 +45,8 @@ should not be connected to the separate ALTMASH Forex project.
 Clone the repository and copy the example configuration:
 
 ```bash
-git clone https://github.com/mdaltmash680-lab/-ALTMASH-AI-STOCK-TRADER.git
-cd -ALTMASH-AI-STOCK-TRADER
+git clone https://github.com/mdaltmash680-lab/-ALTMASH-AI-STOCK-TRADER.git altmash-ai-stock-trader
+cd altmash-ai-stock-trader
 cp trader-budget/config.example.json trader/config.json
 ```
 
@@ -83,8 +83,8 @@ python3 trader-broker/ticket.py fill --symbol TSLA --side buy --qty 2 --price 25
 python3 trader-broker/ticket.py log
 ```
 
-The paper ledger starts with the configured budget (or $5,000 if no portfolio
-file exists). It updates local JSON files only. It does not connect to a
+The paper ledger starts with $5,000 if no portfolio
+file exists. It updates local JSON files only. It does not connect to a
 broker, send/cancel orders, or confirm real fills. Its basic ledger does not
 include commissions, taxes, partial fills or slippage.
 

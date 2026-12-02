@@ -519,5 +519,23 @@ class Cli(unittest.TestCase):
         self.assertIn("--today wants", err.getvalue())
 
 
+class SimulationOnly(unittest.TestCase):
+    def test_live_configuration_is_rejected_by_cli(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = os.path.join(folder, "config.json")
+            doc = cfg()
+            doc["broker"] = "alpaca"
+            doc["paper"] = False
+            with open(config, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            err = io.StringIO()
+            with redirect_stderr(err):
+                code = check.main(["--orders", TSLA_PATH, "--config", config, "--portfolio", os.path.join(folder, "none"),
+                                   "--prices", os.path.join(folder, "none"), "--state", os.path.join(folder, "none"),
+                                   "--now", NOW, "--no-write"])
+            self.assertEqual(code, 1)
+            self.assertIn("simulation mode only", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

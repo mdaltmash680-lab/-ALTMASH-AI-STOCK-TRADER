@@ -23,7 +23,7 @@ class Repository(unittest.TestCase):
         self.assertEqual(found, sorted(SKILLS))
 
     def test_root_contains_project_docs_and_skills(self):
-        expected = sorted([".claude-plugin", "LICENSE", "README.md", "ALTMASH-SAFETY.md", "tests"] + SKILLS)
+        expected = sorted([".claude-plugin", "LICENSE", "README.md", "ALTMASH-SAFETY.md", "tests", "config", "docs", "pyproject.toml", "requirements-data.txt", "stocklab"] + SKILLS)
         found = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git") and d != "__pycache__")
         self.assertEqual(found, expected)
 
@@ -79,7 +79,7 @@ class Repository(unittest.TestCase):
             readme = fh.read().lower()
         self.assertIn("altmash ai stock trader", readme)
         self.assertIn("simulation only", readme)
-        self.assertIn("python3 -m unittest discover -s tests -v", readme)
+        self.assertIn("python -m unittest discover -s tests -v", readme)
 
     def test_no_personal_email_is_committed(self):
         for base, dirs, files in os.walk(ROOT):

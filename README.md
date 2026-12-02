@@ -1,3 +1,10 @@
+> [!WARNING]
+> **ALTMASH safety mode:** This repository is for US-stock research, screening, backtesting and paper/simulation workflows only. Do not connect a live brokerage account or submit real orders. The imported upstream `trader-broker` skill contains broker-integration instructions (including Alpaca/Interactive Brokers); those instructions have not yet been fully rewritten or security-audited. Treat that module as disabled until it is replaced with a simulation-only implementation.
+
+See [ALTMASH-SAFETY.md](ALTMASH-SAFETY.md) before running any tool.
+
+---
+
 # The Day Trader skill
 
 11 Claude skills for day trading: scan thousands of charts, track breaking news, time every entry and exit, and replay every outcome before you risk a dollar.

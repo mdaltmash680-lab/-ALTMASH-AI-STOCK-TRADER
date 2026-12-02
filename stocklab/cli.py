@@ -9,7 +9,7 @@ from .intraday import scan_intraday
 from .validation import validate_universe
 from .backtest import run_backtest
 from .dashboard import write_dashboard
-from .alerts import evaluate_price_alerts
+from .alerts import evaluate_price_alerts\nfrom .notify import send_alert_webhook
 
 def _symbols(path):
     return [x.strip().upper() for x in Path(path).read_text(encoding="utf-8").splitlines()

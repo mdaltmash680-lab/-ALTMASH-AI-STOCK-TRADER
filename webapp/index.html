@@ -1,50 +1,65 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><meta name="description" content="ALTMASH US stock research dashboard">
-<link rel="manifest" href="manifest.webmanifest"><title>ALTMASH Stock Desk</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12"><meta name="description" content="ALTMASH PRO stock research and paper trading dashboard">
+<link rel="manifest" href="manifest.webmanifest"><title>ALTMASH PRO</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#172033;background:#f3f6fa}*{box-sizing:border-box}
-body{margin:0;padding:16px}main{max-width:1000px;margin:auto}header{background:#101827;color:white;padding:20px;border-radius:16px}
-h1{margin:0 0 6px;font-size:1.5rem}.muted{color:#667085;font-size:.9rem}header .muted{color:#c7d0df}
-.panel{background:white;border:1px solid #e4e9f0;border-radius:14px;padding:14px;margin:14px 0}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,input{font:inherit}
-button{border:0;border-radius:9px;background:#1d4ed8;color:white;padding:10px 14px}
-input[type=file],input[type=search]{max-width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{background:#f7f9fc;border-radius:10px;padding:12px}.stat strong{display:block;font-size:1.35rem}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf0}
-th{font-size:.8rem;color:#475467}td{font-size:.9rem}.watch{font-weight:700;color:#166534}.no{color:#667085}
-.notice{font-size:.82rem;line-height:1.5;color:#667085}
+:root{color-scheme:dark;--bg:#090c10;--surface:#11161d;--surface2:#171e27;--line:#252e39;--text:#f3f5f7;--muted:#8e9aa8;--gold:#d8b56d;--green:#48c79a;--red:#f07878;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#242016 0%,transparent 42%),var(--bg);color:var(--text);padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+main{max-width:1100px;margin:auto;padding:18px 16px 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px 22px}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border:1px solid #7d6842;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:800;letter-spacing:-2px;background:linear-gradient(145deg,#282317,#11151a);box-shadow:0 5px 24px #0008}
+h1{font-size:1.05rem;letter-spacing:.13em;margin:0;font-weight:800}.sub{color:var(--muted);font-size:.68rem;letter-spacing:.16em;margin-top:4px}
+.pill{border:1px solid #6c5836;color:var(--gold);background:#241f15;border-radius:999px;padding:7px 10px;font-size:.7rem;letter-spacing:.08em;white-space:nowrap}
+.hero{border:1px solid #403622;border-radius:22px;padding:22px;background:linear-gradient(120deg,#211d15,#15191f 58%,#11161d);box-shadow:0 16px 42px #0005}
+.eyebrow{color:var(--gold);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase}.hero h2{font-size:clamp(1.45rem,5vw,2.2rem);margin:9px 0 7px;letter-spacing:-.04em}.hero p{color:#aeb7c1;line-height:1.55;margin:0;max-width:620px;font-size:.9rem}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button,input{font:inherit}
+button{border:1px solid #826d45;background:linear-gradient(135deg,#dfc17f,#b18b49);color:#17140e;padding:11px 15px;border-radius:11px;font-weight:750;cursor:pointer}
+button.secondary{background:#1b222b;color:var(--text);border-color:#303b48}
+.panel{background:linear-gradient(180deg,#141a22,#10151b);border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:15px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.sectionhead h3{font-size:.93rem;margin:0;letter-spacing:.02em}.hint{color:var(--muted);font-size:.75rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.stat{padding:14px;border-radius:14px;background:linear-gradient(145deg,#1a222c,#121820);border:1px solid #293440;min-width:0}
+.stat span{display:block;color:var(--muted);font-size:.72rem}.stat strong{display:block;font-size:1.5rem;margin-top:7px;font-variant-numeric:tabular-nums}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+input[type=file],input[type=search]{max-width:100%;min-width:0;padding:10px 12px;border:1px solid #303b48;border-radius:10px;background:#0c1117;color:var(--text)}
+input[type=search]{flex:1}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #222c36;white-space:nowrap}
+th{font-size:.68rem;color:#9ba7b4;text-transform:uppercase;letter-spacing:.1em}td{font-size:.86rem;font-variant-numeric:tabular-nums}tbody tr:hover{background:#ffffff08}
+.ticker{font-weight:800;letter-spacing:.03em}.watch{color:var(--green);font-weight:750}.no{color:#9ba7b4}
+.notice{font-size:.75rem;line-height:1.6;color:#778493;margin:17px 3px}.status{color:var(--muted);font-size:.78rem;line-height:1.5;min-height:20px}
+.bottom{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;color:#697582;font-size:.68rem;letter-spacing:.08em;margin-top:23px}
+@media(min-width:700px){main{padding:26px 24px 50px}.hero{padding:30px}.panel{padding:20px}.stats{gap:14px}.stat{padding:18px}}
+@media(max-width:420px){main{padding-left:12px;padding-right:12px}.stats{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:1.25rem}.stat span{font-size:.66rem}.pill{font-size:.62rem}}
 </style></head>
 <body><main>
-<header><h1>ALTMASH Stock Desk</h1><div class="muted">US stocks · research and paper simulation only</div></header>
-<section class="panel">
- <div class="controls"><input id="file" type="file" accept=".json,application/json"><button id="load">Load report</button><input id="search" type="search" placeholder="Filter ticker…"></div>
- <p id="status" class="muted">Choose a watchlist.json report generated by the repository workflow.</p>
+<header class="top"><div class="brand"><div class="mark">A</div><div><h1>ALTMASH PRO</h1><div class="sub">AI STOCK RESEARCH TERMINAL</div></div></div><div class="pill">PAPER MODE</div></header>
+<section class="hero"><div class="eyebrow">Precision • Research • Discipline</div><h2>Trade with a clearer view.</h2><p>A premium workspace for stock research, strategy testing and simulated trading. Your reports stay in your control.</p><div class="actions"><button id="choose">Import market report</button><button class="secondary" id="clear">Clear report</button></div></section>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<section class="stats">
+<div class="stat"><span>SYMBOLS IN VIEW</span><strong id="count">0</strong></div>
+<div class="stat"><span>WATCH SETUPS</span><strong id="watch">0</strong></div>
+<div class="stat"><span>DATA ISSUES</span><strong id="errors">0</strong></div>
 </section>
-<section class="panel stats">
- <div class="stat"><span class="muted">Symbols loaded</span><strong id="count">0</strong></div>
- <div class="stat"><span class="muted">WATCH filters</span><strong id="watch">0</strong></div>
- <div class="stat"><span class="muted">Data errors</span><strong id="errors">0</strong></div>
-</section>
-<section class="panel"><div class="tablewrap"><table><thead><tr><th>Ticker</th><th>Filter</th><th>Score</th><th>Price</th><th>RSI</th><th>Rel. volume</th><th>Avg $ volume (20d)</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="muted">No report loaded yet.</td></tr></tbody></table></div></section>
-<p class="notice">Important: this dashboard displays a report you load manually. It does not connect to an exchange, update prices in real time, send push notifications, recommend trades or place orders. Yahoo Finance data may be delayed, incomplete or rate-limited. Never rely on this page alone for investment decisions.</p>
+<section class="panel"><div class="sectionhead"><h3>Market watchlist</h3><span class="hint">Imported report data</span></div><div class="controls"><input id="search" type="search" placeholder="Search ticker…"><button class="secondary" id="load">Load selected file</button></div><p id="status" class="status">Import a watchlist.json report generated by the repository workflow.</p><div class="tablewrap"><table><thead><tr><th>Symbol</th><th>Signal</th><th>Score</th><th>Last price</th><th>RSI 14</th><th>Rel. volume</th><th>Avg $ volume</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="hint">No report loaded yet.</td></tr></tbody></table></div></section>
+<p class="notice">Research and paper simulation only. This screen displays reports you import manually; it does not stream live prices, provide guaranteed alerts, connect to a broker or place orders. Public market data may be delayed or incomplete. Signals and backtests do not guarantee future results.</p>
+<footer class="bottom"><span>ALTMASH PRO</span><span>•</span><span>BUILT FOR DISCIPLINED RESEARCH</span><span>•</span><span>SIMULATION ONLY</span></footer>
 </main>
 <script>
 let report=null;
-const fmt=(v)=>v===undefined||v===null?"—":typeof v==="number"?v.toLocaleString(undefined,{maximumFractionDigits:2}):String(v);
+const $=s=>document.querySelector(s);
+const fmt=v=>v===undefined||v===null?"—":typeof v==="number"?v.toLocaleString(undefined,{maximumFractionDigits:2}):String(v);
 function render(){
- const list=(report?.results||[]).filter(x=>String(x.symbol||"").toLowerCase().includes(document.querySelector("#search").value.toLowerCase()));
- document.querySelector("#count").textContent=list.length;
- document.querySelector("#watch").textContent=list.filter(x=>x.signal==="WATCH").length;
- document.querySelector("#errors").textContent=Object.keys(report?.data_errors||{}).length;
- const body=document.querySelector("#rows");body.replaceChildren();
- if(!list.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="No matching symbols.";td.className="muted";tr.append(td);body.append(tr);return;}
- for(const x of list){const tr=document.createElement("tr");for(const [v,cls] of [[x.symbol,""],[x.signal|| (x.eligible?"ELIGIBLE":"NO_SETUP"),x.signal==="WATCH"?"watch":"no"],[fmt(x.score),""],[fmt(x.price),""],[fmt(x.rsi14),""],[fmt(x.relative_volume),""],[fmt(x.avg_dollar_volume_20d),""]]){const td=document.createElement("td");td.textContent=v??"—";td.className=cls;tr.append(td);}body.append(tr);}
+ const list=(report?.results||[]).filter(x=>String(x.symbol||"").toLowerCase().includes($("#search").value.toLowerCase()));
+ $("#count").textContent=list.length;$("#watch").textContent=list.filter(x=>x.signal==="WATCH").length;$("#errors").textContent=Object.keys(report?.data_errors||{}).length;
+ const body=$("#rows");body.replaceChildren();
+ if(!list.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="No matching symbols.";td.className="hint";tr.append(td);body.append(tr);return;}
+ for(const x of list){const tr=document.createElement("tr");const vals=[[x.symbol,"ticker"],[x.signal||(x.eligible?"ELIGIBLE":"NO_SETUP"),x.signal==="WATCH"?"watch":"no"],[fmt(x.score),""],[fmt(x.price),""],[fmt(x.rsi14),""],[fmt(x.relative_volume),""],[fmt(x.avg_dollar_volume_20d),""]];for(const [v,cls] of vals){const td=document.createElement("td");td.textContent=v??"—";td.className=cls;tr.append(td)}body.append(tr)}
 }
-document.querySelector("#load").addEventListener("click",async()=>{const f=document.querySelector("#file").files[0];if(!f){document.querySelector("#status").textContent="Please select a JSON report.";return;}try{report=JSON.parse(await f.text());if(!Array.isArray(report.results))throw Error("This file is not a watchlist JSON report.");render();document.querySelector("#status").textContent="Loaded "+f.name+" · "+new Date().toLocaleString();}catch(e){document.querySelector("#status").textContent="Could not load report: "+e.message;}});
-document.querySelector("#search").addEventListener("input",render);
+$("#choose").addEventListener("click",()=>$("#file").click());
+$("#load").addEventListener("click",async()=>{const f=$("#file").files[0];if(!f){$("#status").textContent="Choose a JSON report first.";return}try{const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed.results))throw Error("This is not a watchlist JSON report.");report=parsed;render();$("#status").textContent="Loaded "+f.name+" · "+new Date().toLocaleString()}catch(e){$("#status").textContent="Could not load report: "+e.message}});
+$("#clear").addEventListener("click",()=>{report=null;$("#file").value="";render();$("#status").textContent="Report cleared. Import a new watchlist report when ready."});
+$("#search").addEventListener("input",render);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>

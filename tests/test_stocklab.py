@@ -3,6 +3,7 @@ from stocklab.indicators import ema, rsi, atr
 from stocklab.scanner import scan_symbol
 from stocklab.backtest import run_backtest
 from stocklab.data import validate_rows
+from stocklab.dashboard import render_dashboard
 
 def bars(n=100):
     out=[]
@@ -35,5 +36,9 @@ class StockLabTests(unittest.TestCase):
     def test_bad_rows_rejected(self):
         with self.assertRaises(ValueError):
             validate_rows([{"date":"x","open":10,"high":9,"low":8,"close":10,"volume":1}])
+    def test_dashboard_escapes_untrusted_values(self):
+        page=render_dashboard([{"symbol":"<script>","signal":"WATCH","score":80}])
+        self.assertNotIn("<script>",page)
+        self.assertIn("&lt;script&gt;",page)
 
 if __name__ == "__main__": unittest.main()

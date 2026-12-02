@@ -1,0 +1,2 @@
+# Optional public market-data adapter; no broker or trading SDKs.
+yfinance>=0.2.50,<2

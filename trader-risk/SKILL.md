@@ -84,13 +84,10 @@ or market impact.
 6. If desired, use trader-broker to record a hypothetical paper fill only.
 7. Re-run the checks after changing any input or risk limit.
 
-## Safety rules
+## Safety
 
-- Never add brokerage credentials or a broker connector to this project.
-- Never treat a PASS as a buy/sell instruction.
-- Never loosen limits automatically to make a proposal pass.
-- Keep `broker=simulation` and `paper=true`.
-- Use this project for education, research and simulation only.
-
-**Not financial advice.** Day trading is risky, and simulated or historical
-performance does not predict future results.
+- Education and tooling, not financial advice. A PASS is a simulation rules check, not a recommendation.
+- ALTMASH supports simulation only (`"broker": "simulation"`, `"paper": true`).
+- No module in this repository connects to a broker, places orders or sends money.
+- No options, margin or short selling are enabled in the example configuration.
+- Never add brokerage keys, passwords or tokens to this repository or to chat.

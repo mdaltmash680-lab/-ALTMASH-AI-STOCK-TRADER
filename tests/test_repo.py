@@ -37,7 +37,7 @@ class Repository(unittest.TestCase):
 
     def test_broker_module_is_simulation_only(self):
         _, content = frontmatter(os.path.join(ROOT, "trader-broker", "SKILL.md"))
-        lower = content.lower()
+        lower = " ".join(content.lower().split())
         for phrase in ("simulation only", "no broker connection", "no order-submission command"):
             self.assertIn(phrase, lower)
         with open(os.path.join(ROOT, "trader-broker", "ticket.py"), encoding="utf-8") as fh:

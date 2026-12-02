@@ -16,8 +16,10 @@ Eleven research skills from the upstream project plus a new dependency-light Pyt
 - US-stock scanner skills, company news and SEC filing research
 - Entry/exit planning, risk sizing and local paper ledger
 - Technical indicators (EMA, RSI, ATR), liquidity and relative-volume filters
-- Daily watchlist scanner and mobile-friendly HTML report
+- Daily and intraday (5-minute) research scanners, plus a mobile-friendly HTML report
 - Long-only historical backtester with next-open entries, stop/target rules, commission and slippage assumptions
+- Multi-symbol chronological holdout validation with buy-and-hold comparisons
+- Installable mobile PWA report viewer (manual JSON import)
 - Offline unit tests and GitHub Actions validation
 
 The project targets US stocks and ETFs. It is not a Forex bot and should not be connected to the separate ALTMASH Forex project.
@@ -51,9 +53,18 @@ python -m stocklab.cli backtest AAPL --period 5y
 # Scan tickers listed in config/watchlist.txt
 python -m stocklab.cli watchlist --period 6mo
 
+# Run latest available 5-minute intraday watch scan
+python -m stocklab.cli intraday --period 5d --interval 5m
+
+# Run multi-symbol chronological out-of-sample validation
+python -m stocklab.cli validate --period 5y
+
 # Check configured daily-close price levels (copy the example JSON first)
 cp config/price_alerts.example.json config/price_alerts.json
 python -m stocklab.cli alerts
+
+# Check levels against latest available 5-minute bars (not a live alert)
+python -m stocklab.cli alerts --interval 5m --period 5d
 
 # Use your own OHLCV CSV (date,open,high,low,close,volume)
 python -m stocklab.cli backtest AAPL --csv data/AAPL.csv
@@ -61,7 +72,10 @@ python -m stocklab.cli backtest AAPL --csv data/AAPL.csv
 
 Watchlist outputs are saved in `reports/watchlist.json` and `reports/watchlist.html`. The HTML report is suitable for opening in a mobile browser. The initial watchlist is illustrative and can be edited. A weekday GitHub Actions workflow also attempts to generate a daily report and store it as a 14-day artifact; Yahoo data can fail or be rate-limited. It does not send phone notifications.
 
-Price-level checks compare the latest available daily close with your configured thresholds. They are on-demand checks, not intraday alerts or push notifications. Backtest reports compare the strategy with a simple buy-and-hold benchmark using the same stated cost assumptions.
+Price-level checks compare the latest available bar with your configured thresholds. They are on-demand checks, not background alerts or push notifications. Intraday scans use public Yahoo 5-minute bars and are not guaranteed real-time. The `validate` command uses the first 70% of each symbol's history only for indicator warm-up and evaluates the final 30% as a chronological holdout; this is a simple test, not proof of an edge. Backtest reports compare the strategy with a simple buy-and-hold benchmark using the same stated cost assumptions.
+
+## Mobile report viewer
+The installable PWA source is in `webapp/`. Host that folder on HTTPS (for example, enable GitHub Pages with `/webapp` as the publishing source if available), open it in your phone browser, and use **Add to Home Screen**. Download the `watchlist.json` artifact from GitHub Actions and load it into the page. The viewer is offline-cacheable but reports must be imported manually; it does not stream market data or send push notifications.
 
 ## Backtest design and limitations
 
@@ -81,6 +95,6 @@ scanner -> news -> entry -> exit -> time machine -> budget -> risk
                                              local paper ledger
 ```
 
-Run the original skills from the repository root. Tests are offline and GitHub Actions runs them on Python 3.10, 3.11 and 3.12.
+Run the original skills from the repository root. Tests are offline and GitHub Actions runs them on Python 3.10, 3.11 and 3.12. Separate manual workflows run multi-symbol holdout validation and the latest available intraday watch scan.
 
 **Not financial advice.** Day trading can result in substantial losses. Use this software for education, research and simulation only.

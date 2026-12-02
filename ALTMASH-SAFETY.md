@@ -1,25 +1,62 @@
-# ALTMASH AI Stock Trader — Safety Policy
+# ALTMASH AI Stock Trader - Safety Policy
 
-## Current operating mode
+## Operating mode
 
 **Research and simulation only. No live trading.**
 
-This repository is a copy/adaptation of [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill), distributed under the MIT License. The upstream project includes an order-ticket workflow and instructions for connecting broker tools. Those instructions are not approved for this project.
+This repository is an adapted copy of
+[Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill),
+distributed under the MIT License. The upstream MIT license and attribution
+are preserved.
 
-## Rules for this repository
+## Mandatory rules
 
 1. Do not connect Alpaca, Interactive Brokers, or any live brokerage account.
-2. Do not store broker API keys, passwords, access tokens, or other credentials in this repository, GitHub Actions, chat, or source files.
-3. Do not call broker order-placement, cancellation, position-closing, or account-transfer APIs.
-4. Keep all order examples as mock data. Any future execution-like feature must be a local simulation with no broker network connection.
-5. Display market-data timestamps, source, delayed/real-time status, and missing-data warnings.
-6. Backtests must model fees, spread, slippage, and survivorship/look-ahead bias where applicable. Historical performance is not a promise of future results.
-7. Treat every signal as research output, not a guaranteed buy/sell instruction. The user makes independent decisions.
+2. Do not store broker API keys, passwords, access tokens, or credentials in
+   this repository, GitHub Actions, chat, or source files.
+3. Do not call broker order-placement, cancellation, position-closing, or
+   account-transfer APIs.
+4. Keep all order examples as mock data. The `trader-broker` module is a
+   local paper ledger only.
+5. Do not interpret a scanner signal, risk PASS, or backtest as a guaranteed
+   buy/sell recommendation.
+6. Show market-data source, timestamp, and data-quality warnings where
+   available.
+7. Backtests must account for spread, slippage, fees and data limitations
+   where supported. Historical performance is not a promise of future
+   performance.
 
-## Important module warning
+## What the paper ledger can do
 
-The copied `trader-broker/` folder is upstream code and documentation. Its Python ticket builder says it does not directly contact a broker, but its skill documentation describes external broker-tool workflows. **Do not install or use that broker skill as an execution agent.** It must be replaced with a simulation-only module and tested before any integration.
+- Display proposed trades from local JSON files.
+- Record manually entered hypothetical fills in a local paper portfolio.
+- Reject a hypothetical buy when simulated cash is insufficient.
+- Reject a hypothetical sell when simulated shares are insufficient.
+- Keep a local history marked `SIMULATION`.
+
+It cannot connect to a broker, submit/cancel orders, fetch account positions,
+or verify real fills. The basic paper ledger does not model commissions,
+taxes, market impact, partial fills or slippage.
+
+## Configuration
+
+The example configuration sets `broker` to `simulation`, `paper` to
+`true`, and disables short selling, margin and options. Do not add a broker
+server to the example desktop configuration.
+
+## Testing
+
+Run the offline tests:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same suite on pushes and pull requests. A passing
+test suite verifies code behavior, not investment performance or safety
+against every possible future code change.
 
 ## License and attribution
 
-The original project is MIT-licensed. Its original `LICENSE` file is preserved. This safety policy is an ALTMASH project-level addition and does not change the upstream license.
+The original project's MIT License is retained. This safety policy is an
+ALTMASH project-level addition and does not change the upstream license.

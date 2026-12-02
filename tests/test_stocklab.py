@@ -3,7 +3,8 @@ from stocklab.indicators import ema, rsi, atr
 from stocklab.scanner import scan_symbol
 from stocklab.backtest import run_backtest
 from stocklab.data import validate_rows
-from stocklab.dashboard import render_dashboard\nfrom stocklab.alerts import evaluate_price_alerts
+from stocklab.dashboard import render_dashboard
+from stocklab.alerts import evaluate_price_alerts
 
 def bars(n=100):
     out=[]
@@ -27,18 +28,25 @@ class StockLabTests(unittest.TestCase):
         result=scan_symbol("DEMO",bars())
         self.assertTrue(result["eligible"]); self.assertIn("score",result)
     def test_backtest_accounting_and_costs(self):
-        data=bars()
-        result=run_backtest(data, commission_bps=2, slippage_bps=5)
-        self.assertEqual(len(result["equity_curve"]),len(data))
+        result=run_backtest(bars(), commission_bps=2, slippage_bps=5)
+        self.assertEqual(len(result["equity_curve"]),100)
         self.assertGreater(result["final_equity"],0)
         self.assertEqual(result["cost_assumption_bps_per_side"],7)
+        self.assertIn("buy_and_hold_return_pct",result)
         self.assertIn("warning",result)
     def test_bad_rows_rejected(self):
         with self.assertRaises(ValueError):
             validate_rows([{"date":"x","open":10,"high":9,"low":8,"close":10,"volume":1}])
-    def test_price_alert_rules(self):\n        events=evaluate_price_alerts({"AAPL":255,"MSFT":90},{"AAPL":{"above":250},"MSFT":{"below":100}})\n        self.assertEqual(len(events),2)\n    def test_negative_costs_rejected(self):\n        with self.assertRaises(ValueError): run_backtest(bars(), commission_bps=-1)\n    def test_dashboard_escapes_untrusted_values(self):
+    def test_price_alert_rules(self):
+        events=evaluate_price_alerts({"AAPL":255,"MSFT":90},{"AAPL":{"above":250},"MSFT":{"below":100}})
+        self.assertEqual(len(events),2)
+    def test_negative_costs_rejected(self):
+        with self.assertRaises(ValueError):
+            run_backtest(bars(), commission_bps=-1)
+    def test_dashboard_escapes_untrusted_values(self):
         page=render_dashboard([{"symbol":"<script>","signal":"WATCH","score":80}])
         self.assertNotIn("<script>",page)
         self.assertIn("&lt;script&gt;",page)
 
-if __name__ == "__main__": unittest.main()
+if __name__ == "__main__":
+    unittest.main()

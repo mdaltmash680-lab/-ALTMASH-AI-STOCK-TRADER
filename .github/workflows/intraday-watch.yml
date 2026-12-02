@@ -1,0 +1,28 @@
+name: Manual US stock intraday watch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  intraday:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install public market data adapter
+        run: python -m pip install -r requirements-data.txt
+      - name: Scan latest available 5-minute bars
+        run: python -m stocklab.cli intraday --period 5d --interval 5m
+      - name: Upload intraday report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: altmash-intraday-watch
+          path: reports/intraday-watchlist.json
+          if-no-files-found: warn
+          retention-days: 7

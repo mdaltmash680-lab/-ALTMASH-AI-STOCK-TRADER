@@ -13,7 +13,7 @@ SKILLS = ["trader-scanner", "trader-news", "trader-entry", "trader-exit", "trade
 def frontmatter(path):
     with open(path, encoding="utf-8") as fh:
         content = fh.read()
-    match = re.match(r"^---\\n(.*?)\\n---\\n", content, re.S)
+    match = re.match(r"^---\n(.*?)\n---\n", content, re.S)
     return (match.group(1) if match else ""), content
 
 

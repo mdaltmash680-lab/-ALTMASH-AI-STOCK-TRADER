@@ -118,6 +118,8 @@ so the summary read that 10-Q directly.
 
 ## Safety
 
-Education and tooling, not financial advice. This skill only reads filings.
-Nothing places an order except `/trader-broker`, after `/trader-risk` passes
-and the user types an explicit yes for that order.
+- Education and tooling, not financial advice. A PASS is a simulation rules check, not a recommendation.
+- ALTMASH supports simulation only (`"broker": "simulation"`, `"paper": true`).
+- No module in this repository connects to a broker, places orders or sends money.
+- No options, margin or short selling are enabled in the example configuration.
+- Never add brokerage keys, passwords or tokens to this repository or to chat.

@@ -5,135 +5,76 @@ US-stock research and trading-strategy simulation toolkit, adapted from
 The original MIT License is preserved.
 
 > [!IMPORTANT]
-> **Simulation only.** This repository does not support live brokerage
-> connections or real order placement. Never add broker API keys, broker MCP
-> servers, or live-trading credentials. Signals and backtests are not
-> recommendations and do not guarantee results.
+> **Simulation and research only.** This repository has no broker connection or real order placement. Never add broker API keys or live-trading credentials. Signals and backtests are not recommendations and do not guarantee results.
 
 Read [ALTMASH-SAFETY.md](ALTMASH-SAFETY.md) before use.
 
 ## What it includes
 
-Eleven focused tools for US-listed stocks:
+Eleven research skills from the upstream project plus a new dependency-light Python toolkit:
 
-| Module | Purpose |
-| --- | --- |
-| trader-scanner | Scans a US-stock universe for configurable chart setups |
-| trader-news | Collects company headlines and SEC filing information |
-| trader-entry | Checks completed bars for an entry condition |
-| trader-exit | Calculates a proposed stop, target and reward/risk |
-| trader-timemachine | Replays historical bars and simulated outcomes |
-| trader-budget | Sizes hypothetical positions against configured limits |
-| trader-risk | Checks proposed scenarios against risk rules |
-| trader-broker | Local paper portfolio ledger only; no broker connectivity |
-| trader-alerts | Tracks local price and plan alerts |
-| trader-analyst | Summarizes company filings and financial facts |
-| trader-pelosi | Parses publicly disclosed congressional trade reports |
+- US-stock scanner skills, company news and SEC filing research
+- Entry/exit planning, risk sizing and local paper ledger
+- Technical indicators (EMA, RSI, ATR), liquidity and relative-volume filters
+- Daily watchlist scanner and mobile-friendly HTML report
+- Long-only historical backtester with next-open entries, stop/target rules, commission and slippage assumptions
+- Offline unit tests and GitHub Actions validation
 
-The project targets US stocks and ETFs. It is not a Forex trading bot and
-should not be connected to the separate ALTMASH Forex project.
-
-## Requirements
-
-- Python 3.8 or newer
-- Internet access for live public market/news data
-- No paid API key is required for the basic public-data tools
-- Tests use local fixtures and run offline
+The project targets US stocks and ETFs. It is not a Forex bot and should not be connected to the separate ALTMASH Forex project.
 
 ## Quick start
 
-Clone the repository and copy the example configuration:
+Python 3.10+:
 
 ```bash
-git clone https://github.com/mdaltmash680-lab/-ALTMASH-AI-STOCK-TRADER.git altmash-ai-stock-trader
-cd altmash-ai-stock-trader
-cp trader-budget/config.example.json trader/config.json
+python -m unittest discover -s tests -v
+python -m pip install -e .
 ```
 
-Run the modules from the repository root so their default `trader/` paths
-resolve correctly.
+For optional Yahoo Finance historical data:
 
-## Typical research workflow
+```bash
+python -m pip install -r requirements-data.txt
+```
+
+Yahoo Finance via yfinance is an unofficial public data source. It may be delayed, rate-limited, incomplete or unavailable; it is not an exchange-grade real-time feed.
+
+## Stock research commands
+
+```bash
+# Scan one ticker
+python -m stocklab.cli scan AAPL --period 1y
+
+# Backtest one ticker (daily bars)
+python -m stocklab.cli backtest AAPL --period 5y
+
+# Scan tickers listed in config/watchlist.txt
+python -m stocklab.cli watchlist --period 6mo
+
+# Use your own OHLCV CSV (date,open,high,low,close,volume)
+python -m stocklab.cli backtest AAPL --csv data/AAPL.csv
+```
+
+Watchlist outputs are saved in `reports/watchlist.json` and `reports/watchlist.html`. The HTML report is suitable for opening in a mobile browser. The initial watchlist is illustrative and can be edited.
+
+## Backtest design and limitations
+
+- Long-only; signals use the previous completed daily close and entries occur at the next bar open.
+- Stop/target checks use daily high/low; if both touch in one daily bar, stop is assumed first.
+- Commission and slippage are explicit basis-point assumptions.
+- Position size is limited by a per-trade risk budget and maximum capital allocation.
+- Daily bars do not model premarket, after-hours, queue position, partial fills or actual broker execution.
+- Results do not automatically correct survivorship bias, missing data, corporate-action errors, taxes or overfitting.
+- Validate on multiple tickers and strictly out-of-sample periods before drawing conclusions.
+
+## Original skill workflow
 
 ```text
 scanner -> news -> entry -> exit -> time machine -> budget -> risk
                                                         |
-                                             paper ledger (optional)
+                                             local paper ledger
 ```
 
-Example commands:
+Run the original skills from the repository root. Tests are offline and GitHub Actions runs them on Python 3.10, 3.11 and 3.12.
 
-```bash
-python3 trader-scanner/scan.py universe
-python3 trader-scanner/scan.py daily
-python3 trader-scanner/scan.py orb --at 10:15
-python3 trader-news/news.py --tickers TSLA --hours 12
-python3 trader-entry/entry.py check TSLA --setup orb
-python3 trader-exit/exit.py plan --symbol TSLA --entry 250 --setup level --stop pct:1 --target 2R --write
-python3 trader-timemachine/timemachine.py run --write
-python3 trader-budget/size.py --write
-python3 trader-risk/check.py
-python3 trader-broker/ticket.py show
-```
-
-To record a hypothetical fill in the local paper portfolio:
-
-```bash
-python3 trader-broker/ticket.py fill --symbol TSLA --side buy --qty 2 --price 250
-python3 trader-broker/ticket.py log
-```
-
-The paper ledger starts with $5,000 if no portfolio
-file exists. It updates local JSON files only. It does not connect to a
-broker, send/cancel orders, or confirm real fills. Its basic ledger does not
-include commissions, taxes, partial fills or slippage.
-
-## Configuration
-
-Edit `trader/config.json` after copying the example. Important defaults:
-
-- `broker`: `simulation`
-- `paper`: `true`
-- `allow_short`: `false`
-- `allow_margin`: `false`
-- `allow_options`: `false`
-- `require_stop`: `true`
-- `max_loss_per_trade_usd`: $50
-- `max_daily_loss_usd`: $150
-
-Change risk limits only after understanding what each one controls. A passing
-risk check means only that the proposed scenario met the configured rules; it
-does not mean the trade is safe or likely to profit.
-
-## Tests
-
-Run the full offline test suite:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-GitHub Actions runs the same suite on pushes and pull requests.
-
-## Data and limitations
-
-- Yahoo Finance endpoints are unofficial and may be delayed, incomplete,
-  rate-limited or unavailable.
-- SEC and public disclosure data can be amended or published late.
-- Historical data may contain survivorship bias, missing bars or corporate
-  action issues.
-- Backtests and Monte Carlo replays depend on assumptions and are not
-  forecasts.
-- Stops cannot guarantee a fill at the requested price during gaps or fast
-  markets.
-- No strategy can guarantee a profit. Day trading can result in substantial
-  losses.
-
-## License and attribution
-
-The original upstream project is MIT-licensed. The original `LICENSE` file
-is retained. This repository is an adapted copy; see the upstream project for
-the original author and project history.
-
-**Not financial advice.** Use this software for education, research and
-simulation only.
+**Not financial advice.** Day trading can result in substantial losses. Use this software for education, research and simulation only.

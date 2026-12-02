@@ -42,3 +42,9 @@ The rule-based watchlist score checks trend alignment (price > EMA20 > EMA50), R
 5. Stress costs at multiple levels and compare with buy-and-hold.
 6. Paper-observe signals across multiple weeks; record discrepancies.
 7. Never infer profitability from unit tests or a single ticker/backtest.
+
+
+## Watchlist and price-level checks
+The default universe is in `config/watchlist.txt`. Run `python -m stocklab.cli watchlist` to produce JSON and a mobile-friendly HTML report. A weekday GitHub Actions workflow stores an attempted daily report as a 14-day artifact. It does not send push notifications, and public data requests may be rate-limited.
+
+Copy `config/price_alerts.example.json` to `config/price_alerts.json`, edit the levels, and run `python -m stocklab.cli alerts`. This checks the latest available daily close only. It is not an intraday alert service.

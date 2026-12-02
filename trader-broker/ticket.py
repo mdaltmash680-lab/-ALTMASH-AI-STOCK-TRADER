@@ -22,7 +22,7 @@ class SimulationError(Exception):
     pass
 
 
-ALPACA_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
+ORDER_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
                  "order_class", "take_profit_limit_price", "stop_loss_stop_price",
                  "stop_loss_limit_price", "advanced_instructions")
@@ -30,7 +30,7 @@ ALPACA_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "
 
 def fingerprint(order):
     """Stable identifier for a proposed scenario; this does not submit an order."""
-    core = {key: order[key] for key in ALPACA_FIELDS if key in order and order[key] is not None}
+    core = {key: order[key] for key in ORDER_FIELDS if key in order and order[key] is not None}
     payload = json.dumps(core, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 

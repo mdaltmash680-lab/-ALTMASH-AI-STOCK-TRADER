@@ -9,7 +9,8 @@ from .intraday import scan_intraday
 from .validation import validate_universe
 from .backtest import run_backtest
 from .dashboard import write_dashboard
-from .alerts import evaluate_price_alerts\nfrom .notify import send_alert_webhook
+from .alerts import evaluate_price_alerts
+from .notify import send_alert_webhook
 
 def _symbols(path):
     return [x.strip().upper() for x in Path(path).read_text(encoding="utf-8").splitlines()
@@ -88,7 +89,8 @@ def main():
             except Exception as exc:
                 errors[symbol] = str(exc)
         events = evaluate_price_alerts(prices, rules)
-        payload = {"events": events, "latest_available_closes": prices, "data_errors": errors,
+        notification = send_alert_webhook(events)
+        payload = {"events": events, "notification": notification, "latest_available_closes": prices, "data_errors": errors,
                    "interval": args.interval,
                    "note": "On-demand check only; Yahoo data may be delayed. No background or push notification."}
         target = out / "price-alerts.json"

@@ -1,0 +1,11 @@
+# Illustrative liquid US-listed tickers; edit this list to suit your research.
+AAPL
+MSFT
+NVDA
+AMZN
+GOOGL
+META
+TSLA
+AMD
+SPY
+QQQ

@@ -1,0 +1,8 @@
+{
+  "appId": "com.altmash.pro",
+  "appName": "ALTMASH PRO",
+  "webDir": "webapp",
+  "server": {
+    "androidScheme": "https"
+  }
+}

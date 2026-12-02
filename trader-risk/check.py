@@ -3,7 +3,7 @@
 
 Reads the proposed orders (trader/orders.json) and checks every one against
 your rules (trader/config.json), your account (trader/portfolio.json),
-prices (trader/prices.json) and what was placed today (trader/state/broker.json).
+prices (trader/prices.json) and what the paper ledger recorded today (trader/state/paper.json).
 Each order gets PASS or BLOCK with the reasons. Orders are checked in file
 order as if each PASS had filled, so buys that are fine one by one but break
 a limit together are caught.
@@ -35,7 +35,7 @@ What blocks an entry (on top):
   position      the stock would be over max_position_pct of the account
   cash          the buy would dip into your cash buffer, or need margin
   duplicate     the same symbol and side twice in this batch, or already
-                placed today (trader/state/broker.json)
+                placed today (trader/state/paper.json)
   daily limit   max_orders_per_day orders placed today
   stop          no stop while "require_stop": true (a bracket stop_loss_stop_price
                 or the order's plan stop); a stop on the wrong side of the entry
@@ -339,10 +339,10 @@ def rec_is_entry(rec):
 
 
 def placed_today(state, today):
-    """Orders recorded as placed today by trader-broker."""
+    """Orders recorded in the paper ledger today."""
     out = []
     for rec in (state or {}).get("orders", []):
-        if rec.get("status") == "placed" and rec_day(rec) == today:
+        if rec.get("status") in ("placed", "filled") and rec_day(rec) == today:
             out.append(rec)
     return out
 
@@ -735,9 +735,9 @@ def report(res):
                  % (res["pass"], res["block"], res["now_new_york"], money(res["cash_after"]),
                     "paper" if res["paper"] else "LIVE"))
     if res["block"]:
-        lines.append("Blocked orders do not go to the broker. Fix the order or your rules, then check again.")
+        lines.append("Blocked scenarios remain blocked in simulation. Fix the inputs or rules, then check again.")
     else:
-        lines.append("Every order passed. trader-broker still asks you yes or no for each one.")
+        lines.append("Every proposal passed the configured simulation risk checks. No order is sent.")
     lines.append("Education and tooling, not financial advice.")
     return "\n".join(lines)
 
@@ -772,7 +772,7 @@ def main(argv=None):
     ap.add_argument("--portfolio", default="trader/portfolio.json",
                     help="your account; if missing, a fresh account funded with the budget")
     ap.add_argument("--prices", default="trader/prices.json")
-    ap.add_argument("--state", default="trader/state/broker.json", help="what trader-broker placed today")
+    ap.add_argument("--state", default="trader/state/paper.json", help="simulated fills recorded today")
     ap.add_argument("--now", help="pretend it is this New York time, e.g. \"2026-10-19 10:15\"")
     ap.add_argument("--today", help="YYYY-MM-DD (default: today in New York)")
     ap.add_argument("--out", default="trader/state/risk.json", help="where the verdicts are recorded")

@@ -16,7 +16,7 @@ class NotifyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             send_alert_webhook([{"symbol":"AAPL","condition":"above_or_at","level":200,"price":201}],"http://example.com")
     def test_posts_to_user_webhook(self):
-        response=Mock();response.status=200
+        response=Mock();response.status=200;response.__enter__.return_value=response;response.__exit__.return_value=False
         with patch("stocklab.notify.urlopen",return_value=response) as send:
             result=send_alert_webhook([{"symbol":"AAPL","condition":"above_or_at","level":200,"price":201}],"https://example.com/hook")
         self.assertTrue(result["sent"])

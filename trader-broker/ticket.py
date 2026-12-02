@@ -128,12 +128,14 @@ def cmd_fill(args):
     date = args.date or datetime.date.today().isoformat()
     portfolio = apply_simulated_fill(args.portfolio, args.symbol, args.side, args.qty, args.price, date)
     state = read_json(args.state, {"fills": []})
-    state.setdefault("fills", []).append({
+    fill_record = {
         "date": date, "symbol": args.symbol.upper(), "side": args.side,
         "qty": float(args.qty), "price": float(args.price),
         "gross": round(float(args.qty) * float(args.price), 2),
-        "mode": "SIMULATION"
-    })
+        "mode": "SIMULATION", "status": "filled"
+    }
+    state.setdefault("fills", []).append(fill_record)
+    state.setdefault("orders", []).append(dict(fill_record))
     write_json(args.state, state)
     print("SIMULATED %s: %s %s at %.2f. No broker was contacted." %
           (args.side.upper(), args.qty, args.symbol.upper(), float(args.price)))

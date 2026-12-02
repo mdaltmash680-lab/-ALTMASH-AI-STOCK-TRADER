@@ -3,7 +3,7 @@ from stocklab.indicators import ema, rsi, atr
 from stocklab.scanner import scan_symbol
 from stocklab.backtest import run_backtest
 from stocklab.data import validate_rows
-from stocklab.dashboard import render_dashboard
+from stocklab.dashboard import render_dashboard\nfrom stocklab.alerts import evaluate_price_alerts
 
 def bars(n=100):
     out=[]
@@ -36,7 +36,7 @@ class StockLabTests(unittest.TestCase):
     def test_bad_rows_rejected(self):
         with self.assertRaises(ValueError):
             validate_rows([{"date":"x","open":10,"high":9,"low":8,"close":10,"volume":1}])
-    def test_dashboard_escapes_untrusted_values(self):
+    def test_price_alert_rules(self):\n        events=evaluate_price_alerts({"AAPL":255,"MSFT":90},{"AAPL":{"above":250},"MSFT":{"below":100}})\n        self.assertEqual(len(events),2)\n    def test_negative_costs_rejected(self):\n        with self.assertRaises(ValueError): run_backtest(bars(), commission_bps=-1)\n    def test_dashboard_escapes_untrusted_values(self):
         page=render_dashboard([{"symbol":"<script>","signal":"WATCH","score":80}])
         self.assertNotIn("<script>",page)
         self.assertIn("&lt;script&gt;",page)

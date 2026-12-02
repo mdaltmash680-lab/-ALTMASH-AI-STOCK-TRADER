@@ -65,3 +65,7 @@ For each ticker, the first 70% of bars are indicator warm-up only and the final 
 
 ## Mobile report viewer
 The installable PWA is in `webapp/`. Host it on HTTPS (such as GitHub Pages when enabled), open it on the phone, add it to the home screen, then import the `watchlist.json` artifact manually. It is a report viewer, not a live trading app or push-notification service.
+
+
+## Optional webhook notifications
+The alert CLI can POST matching threshold events to an HTTPS webhook when `ALTMASH_NOTIFY_URL` is set. The GitHub Actions alert workflow reads this value from the repository Actions secret with the same name. Configure a compatible notification endpoint yourself; never commit tokens or private URLs. The workflow is manual and is not a guaranteed real-time monitoring service.

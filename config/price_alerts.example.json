@@ -1,0 +1,5 @@
+{
+  "_comment": "Copy to config/price_alerts.json and replace example levels with your own. Checked against latest daily close only.",
+  "AAPL": {"above": 250, "below": 180},
+  "NVDA": {"above": 200, "below": 120}
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ALTMASH Stock Desk",
+  "short_name": "ALTMASH Stocks",
+  "description": "Mobile US stock research report viewer",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#101827"
+}

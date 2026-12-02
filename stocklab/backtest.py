@@ -7,7 +7,8 @@ from .data import validate_rows
 def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                  risk_per_trade: float = 0.01, max_allocation: float = 0.95,
                  stop_pct: float = 0.03, target_pct: float = 0.06,
-                 commission_bps: float = 1.0, slippage_bps: float = 5.0, start_index: int = 0) -> dict:
+                 commission_bps: float = 1.0, slippage_bps: float = 5.0,
+                 start_index: int = 0) -> dict:
     if len(rows) < 55:
         raise ValueError("Backtest needs at least 55 daily bars")
     if initial_cash <= 0 or not (0 < risk_per_trade <= 0.05) or not (0 < max_allocation <= 1):
@@ -17,7 +18,9 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
     if commission_bps < 0 or slippage_bps < 0:
         raise ValueError("Costs cannot be negative")
     rows = validate_rows(rows)
-    if not isinstance(start_index, int) or start_index < 0 or start_index >= len(rows) - 1:\n        raise ValueError("start_index must leave at least two evaluation bars")\n    closes = [float(r["close"]) for r in rows]
+    if not isinstance(start_index, int) or start_index < 0 or start_index >= len(rows) - 1:
+        raise ValueError("start_index must leave at least two evaluation bars")
+    closes = [float(r["close"]) for r in rows]
     e20, e50, rs = ema(closes, 20), ema(closes, 50), rsi(closes, 14)
     cash, qty, entry, entry_date = float(initial_cash), 0.0, 0.0, None
     trades, equity = [], []
@@ -36,7 +39,10 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
         qty, entry, entry_date = 0.0, 0.0, None
 
     for i, bar in enumerate(rows):
-        date = str(bar["date"])\n        if i < start_index:\n            equity.append({"date": date, "equity": round(float(initial_cash), 2)})\n            continue
+        date = str(bar["date"])
+        if i < start_index:
+            equity.append({"date": date, "equity": round(float(initial_cash), 2)})
+            continue
         op, hi, lo, cl = (float(bar[k]) for k in ("open","high","low","close"))
         if qty:
             stop, target = entry*(1-stop_pct), entry*(1+target_pct)
@@ -46,7 +52,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                 close_position(date, max(op, target), "target")
             elif i > 0 and e20[i-1] is not None and closes[i-1] < e20[i-1]:
                 close_position(date, op, "ema_exit")
-        # Only the previous completed daily bar can generate this session's entry.
+        # Only the previous completed bar can generate this session's entry.
         if not qty and i > 0 and e20[i-1] is not None and e50[i-1] is not None and rs[i-1] is not None:
             signal = closes[i-1] > e20[i-1] > e50[i-1] and 50 <= rs[i-1] <= 70
             if signal and op > 0:
@@ -56,8 +62,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                 allocation_qty = cash * max_allocation / (fill * (1+costs_rate))
                 qty = max(0.0, min(risk_qty, allocation_qty))
                 if qty > 0:
-                    entry = fill
-                    entry_date = date
+                    entry, entry_date = fill, date
                     cash -= qty * fill + qty*fill*commission_bps/10_000
         equity.append({"date": date, "equity": round(cash + qty*cl, 2)})
     if qty:
@@ -80,7 +85,8 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
             "profit_factor": _profit_factor(trades),
             "cost_assumption_bps_per_side": commission_bps+slippage_bps,
             "trades": trades, "equity_curve": equity,
-            "evaluation_start_index": start_index,\n            "warning": "Illustrative daily-bar simulation; not a forecast. No survivorship-bias, corporate-action, tax or intraday-fill guarantee."}
+            "evaluation_start_index": start_index,
+            "warning": "Illustrative daily-bar simulation; not a forecast. No survivorship-bias, corporate-action, tax or intraday-fill guarantee."}
 
 def _max_drawdown(points):
     peak, worst = 0.0, 0.0

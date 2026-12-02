@@ -75,7 +75,7 @@ DEFAULTS = {
     "no_entries_after": "15:30",
     "flat_by": "15:55",
     "fractional": False,
-    "broker": "alpaca",
+    "broker": "simulation",
     "paper": True,
     "blocked": [],
     "allow_options": False,
@@ -867,6 +867,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         cfg = load_config(a.config)
+        if cfg.get("broker") != "simulation" or cfg.get("paper") is not True:
+            raise SizeError("ALTMASH supports simulation mode only: set broker to simulation and paper to true")
         if a.weights or a.targets:
             return run_weights(a, cfg)
         if a.top or a.whole_shares or a.cents:

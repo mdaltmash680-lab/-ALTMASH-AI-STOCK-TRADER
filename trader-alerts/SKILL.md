@@ -81,9 +81,7 @@ close, so "flat by close" at 15:55 rings at 12:55 on those days.
   and for checking a size, not for timing an order. The broker's price is the
   one that fills. Each price in `trader/prices.json` keeps its quote time, and
   trader-risk only uses one under 15 minutes old.
-- If both are down, read the price from the broker connector (Alpaca
-  `get_stock_snapshot`, IBKR `get_price_snapshot`) and write it into
-  `trader/prices.json` as `{"as_of": "...Z", "prices": {"TSLA": 366.48}}`.
+- If public quote sources are unavailable, mark the quote as unavailable. Do not connect a broker or invent a replacement price.
 
 ## The NYSE clock
 
@@ -109,11 +107,7 @@ holiday list is unknown.
    scheduled task or `/loop`. Each run fetches only the tickers in today's
    rules and rings each alert once. A check reads the latest delayed quote;
    it is not a live feed, and a price can pass a level between two checks.
-3. Tell the user what rang in one line each. A stop or target alert means the
-   bracket order has probably filled: check `get_open_position` and record the
-   fill with trader-broker. "Flat by close" means close anything still open:
-   trader-broker `flatten`, then trader-risk, then the user's yes. Never act
-   for them.
+3. Tell the user what rang in one line each. A stop or target alert only means the observed quote crossed that level. It does not confirm a fill. The alert tool cannot close positions; any real-world decision remains outside this project.
 
 ## Example: the reel
 
@@ -131,7 +125,7 @@ At 3:55 PM:
 
 ```
 ALERT Flat by close: it is 15:55 New York (set for 15:55), the market closes at 16:00. If TSLA is still
-open, close it: trader-broker flatten --symbol TSLA builds the sell ticket, then trader-risk and your yes.
+open, this tool only reports the alert. It cannot close the position or submit a sell order.
 ```
 
 It rings once. The next morning the plan's three alerts are no longer
@@ -150,11 +144,8 @@ live, and never predicts where a price is going.
 
 ## Safety
 
-- Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.
-- Paper trading by default (`"paper": true`). Going live is the user's own decision, in their own config.
-- Nothing in this pack places an order except trader-broker, and only when all three hold: trader-risk
-  passed that exact order today, the user typed an explicit yes for that one order in the chat, and the
-  user clicked Allow once on Claude's own card because the order tool is set to "Needs approval"
-  (Customize > Connectors > tool permissions). Never set an order tool to "Always allow".
-- No options, margin, short selling or leverage unless the config allows it and the user confirms.
-- Broker keys live in environment variables or the Claude Desktop config, never in the chat.
+- Education and tooling, not financial advice. A PASS is a simulation rules check, not a recommendation.
+- ALTMASH supports simulation only (`"broker": "simulation"`, `"paper": true`).
+- No module in this repository connects to a broker, places orders or sends money.
+- No options, margin or short selling are enabled in the example configuration.
+- Never add brokerage keys, passwords or tokens to this repository or to chat.

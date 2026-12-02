@@ -51,11 +51,17 @@ python -m stocklab.cli backtest AAPL --period 5y
 # Scan tickers listed in config/watchlist.txt
 python -m stocklab.cli watchlist --period 6mo
 
+# Check configured daily-close price levels (copy the example JSON first)
+cp config/price_alerts.example.json config/price_alerts.json
+python -m stocklab.cli alerts
+
 # Use your own OHLCV CSV (date,open,high,low,close,volume)
 python -m stocklab.cli backtest AAPL --csv data/AAPL.csv
 ```
 
-Watchlist outputs are saved in `reports/watchlist.json` and `reports/watchlist.html`. The HTML report is suitable for opening in a mobile browser. The initial watchlist is illustrative and can be edited.
+Watchlist outputs are saved in `reports/watchlist.json` and `reports/watchlist.html`. The HTML report is suitable for opening in a mobile browser. The initial watchlist is illustrative and can be edited. A weekday GitHub Actions workflow also attempts to generate a daily report and store it as a 14-day artifact; Yahoo data can fail or be rate-limited. It does not send phone notifications.
+
+Price-level checks compare the latest available daily close with your configured thresholds. They are on-demand checks, not intraday alerts or push notifications. Backtest reports compare the strategy with a simple buy-and-hold benchmark using the same stated cost assumptions.
 
 ## Backtest design and limitations
 

@@ -6,7 +6,7 @@ This repository is for US-listed equities research and paper simulation. It does
 ## Data
 - Local CSV is the reproducible option. Required columns: `date,open,high,low,close,volume`.
 - Optional Yahoo Finance history: install `requirements-data.txt` and use the CLI. Public Yahoo data can be delayed, adjusted, incomplete, rate-limited, or unavailable. It is not an exchange-grade real-time feed.
-- Daily bars only in this first research release. Premarket/after-hours and tick-level execution are not modeled.
+- Daily bars are used for strategy backtests. A separate optional 5-minute Yahoo data scanner is available for intraday observation; Yahoo bars are not guaranteed real-time. Premarket/after-hours, tick-level execution and exchange-grade feeds are not modeled.
 
 ## Install
 ```bash
@@ -48,3 +48,20 @@ The rule-based watchlist score checks trend alignment (price > EMA20 > EMA50), R
 The default universe is in `config/watchlist.txt`. Run `python -m stocklab.cli watchlist` to produce JSON and a mobile-friendly HTML report. A weekday GitHub Actions workflow stores an attempted daily report as a 14-day artifact. It does not send push notifications, and public data requests may be rate-limited.
 
 Copy `config/price_alerts.example.json` to `config/price_alerts.json`, edit the levels, and run `python -m stocklab.cli alerts`. This checks the latest available daily close only. It is not an intraday alert service.
+
+
+## Intraday watch scan
+Install the optional Yahoo adapter and run:
+```bash
+python -m stocklab.cli intraday --period 5d --interval 5m
+```
+The filter looks at the latest session's VWAP, EMA9/EMA20 and last-bar relative volume. It creates a report only; it does not place orders or send push alerts. The manual GitHub Actions workflow can generate the same report artifact.
+
+## Multi-symbol out-of-sample holdout
+```bash
+python -m stocklab.cli validate --period 5y
+```
+For each ticker, the first 70% of bars are indicator warm-up only and the final 30% is the test window. Each ticker is tested independently with a fresh starting balance; this is not a combined portfolio simulation. The report includes buy-and-hold comparison, drawdown, Sharpe estimate and trade count. A simple holdout does not remove survivorship bias or prove future profitability.
+
+## Mobile report viewer
+The installable PWA is in `webapp/`. Host it on HTTPS (such as GitHub Pages when enabled), open it on the phone, add it to the home screen, then import the `watchlist.json` artifact manually. It is a report viewer, not a live trading app or push-notification service.

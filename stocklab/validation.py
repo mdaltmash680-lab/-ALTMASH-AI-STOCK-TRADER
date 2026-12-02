@@ -11,7 +11,7 @@ def validate_universe(universe: dict[str, list[dict]], test_fraction: float = 0.
     for symbol, raw_rows in universe.items():
         try:
             rows = validate_rows(raw_rows)
-            split = int(len(rows) * (1.0 - test_fraction))
+            split = round(len(rows) * (1.0 - test_fraction))
             if split < 55 or len(rows) - split < 20:
                 raise ValueError("Need at least 55 warm-up bars and 20 out-of-sample bars")
             result = run_backtest(rows, initial_cash=initial_cash, start_index=split)

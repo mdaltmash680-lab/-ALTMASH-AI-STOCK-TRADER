@@ -23,7 +23,7 @@ class Repository(unittest.TestCase):
         self.assertEqual(found, sorted(SKILLS))
 
     def test_root_contains_project_docs_and_skills(self):
-        expected = sorted([".claude-plugin", "LICENSE", "README.md", "ALTMASH-SAFETY.md", "tests", "config", "docs", "pyproject.toml", "requirements-data.txt", "stocklab", "webapp"] + SKILLS)
+        expected = sorted([".claude-plugin", "LICENSE", "README.md", "ALTMASH-SAFETY.md", "tests", "config", "docs", "pyproject.toml", "requirements-data.txt", "stocklab", "webapp", "package.json", "capacitor.config.json"] + SKILLS)
         found = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git") and d != "__pycache__")
         self.assertEqual(found, expected)
 

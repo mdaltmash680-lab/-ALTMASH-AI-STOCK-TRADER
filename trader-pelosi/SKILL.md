@@ -143,16 +143,8 @@ does not click it or automate it. The route:
 
 ## Safety
 
-- Education and tooling, not financial advice. Nothing in this pack is a
-  recommendation to buy or sell anything.
-- Paper trading by default (`"paper": true` in `trader/config.json`).
-- Nothing places an order except `/trader-broker`, and only after
-  `/trader-risk` passes AND the user types an explicit yes for that order in
-  the chat, AND the brokerage tool is set to "Needs approval" in Claude
-  (Customize > Connectors > tool permissions) so Claude's own "Allow once /
-  Deny" card appears too. Never "Always allow" an order tool.
-- No options, margin, shorting or leverage unless the config allows it and
-  the user confirms.
-- Congressional trades are PUBLIC disclosures filed up to 45 days after the
-  trade (STOCK Act). This skill reads them fast; it has no inside
-  information, and it says so.
+- Education and tooling, not financial advice. A PASS is a simulation rules check, not a recommendation.
+- ALTMASH supports simulation only (`"broker": "simulation"`, `"paper": true`).
+- No module in this repository connects to a broker, places orders or sends money.
+- No options, margin or short selling are enabled in the example configuration.
+- Never add brokerage keys, passwords or tokens to this repository or to chat.

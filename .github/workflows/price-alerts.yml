@@ -1,0 +1,37 @@
+name: User-configured US stock price alerts
+
+on:
+  workflow_dispatch:
+    inputs:
+      interval:
+        description: Latest bar interval to check
+        required: true
+        default: 5m
+        type: choice
+        options: [5m, 15m, 30m, 1d]
+
+permissions:
+  contents: read
+
+jobs:
+  alerts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install public market data adapter
+        run: python -m pip install -r requirements-data.txt
+      - name: Check user-configured price levels
+        env:
+          ALTMASH_NOTIFY_URL: ${{ secrets.ALTMASH_NOTIFY_URL }}
+        run: python -m stocklab.cli alerts --rules config/price_alerts.json --interval "${{ inputs.interval }}" --period 5d
+      - name: Upload alert report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: altmash-price-alert-report
+          path: reports/price-alerts.json
+          if-no-files-found: warn
+          retention-days: 7

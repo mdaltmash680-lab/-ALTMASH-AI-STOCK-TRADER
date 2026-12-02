@@ -370,5 +370,21 @@ class WeightsMode(unittest.TestCase):
             self.assertIn("no weights file", err)
 
 
+class SimulationOnly(unittest.TestCase):
+    def test_live_configuration_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = os.path.join(folder, "config.json")
+            doc = cfg()
+            doc["broker"] = "alpaca"
+            doc["paper"] = False
+            with open(config, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            err = io.StringIO()
+            with redirect_stderr(err):
+                code = size.main(["--weights", "AAPL=100", "--config", config])
+            self.assertEqual(code, 1)
+            self.assertIn("simulation mode only", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

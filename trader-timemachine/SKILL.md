@@ -158,11 +158,8 @@ into the pool.
 
 ## Safety
 
-- Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.
-- Paper trading by default (`"paper": true`). Going live is the user's own decision, in their own config.
-- Nothing in this pack places an order except trader-broker, and only when all three hold: trader-risk
-  passed that exact order today, the user typed an explicit yes for that one order in the chat, and the
-  user clicked Allow once on Claude's own card because the order tool is set to "Needs approval"
-  (Customize > Connectors > tool permissions). Never set an order tool to "Always allow".
-- No options, margin, short selling or leverage unless the config allows it and the user confirms.
-- Broker keys live in environment variables or the Claude Desktop config, never in the chat.
+- Education and tooling, not financial advice. A PASS is a simulation rules check, not a recommendation.
+- ALTMASH supports simulation only (`"broker": "simulation"`, `"paper": true`).
+- No module in this repository connects to a broker, places orders or sends money.
+- No options, margin or short selling are enabled in the example configuration.
+- Never add brokerage keys, passwords or tokens to this repository or to chat.

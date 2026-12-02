@@ -401,7 +401,7 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=
     results = []
     batch_entries, batch_loss = 0, 0.0
     if not c.get("paper", True):
-        top_warn.append("non-simulation account configuration is not supported")
+        top_warn.append("LIVE account configuration is not supported in ALTMASH simulation mode")
     top_warn.extend(win_warns)
 
     def fresh(sym):

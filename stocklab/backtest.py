@@ -7,7 +7,7 @@ from .data import validate_rows
 def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
                  risk_per_trade: float = 0.01, max_allocation: float = 0.95,
                  stop_pct: float = 0.03, target_pct: float = 0.06,
-                 commission_bps: float = 1.0, slippage_bps: float = 5.0) -> dict:
+                 commission_bps: float = 1.0, slippage_bps: float = 5.0, start_index: int = 0) -> dict:
     if len(rows) < 55:
         raise ValueError("Backtest needs at least 55 daily bars")
     if initial_cash <= 0 or not (0 < risk_per_trade <= 0.05) or not (0 < max_allocation <= 1):
@@ -17,7 +17,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
     if commission_bps < 0 or slippage_bps < 0:
         raise ValueError("Costs cannot be negative")
     rows = validate_rows(rows)
-    closes = [float(r["close"]) for r in rows]
+    if not isinstance(start_index, int) or start_index < 0 or start_index >= len(rows) - 1:\n        raise ValueError("start_index must leave at least two evaluation bars")\n    closes = [float(r["close"]) for r in rows]
     e20, e50, rs = ema(closes, 20), ema(closes, 50), rsi(closes, 14)
     cash, qty, entry, entry_date = float(initial_cash), 0.0, 0.0, None
     trades, equity = [], []
@@ -36,7 +36,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
         qty, entry, entry_date = 0.0, 0.0, None
 
     for i, bar in enumerate(rows):
-        date = str(bar["date"])
+        date = str(bar["date"])\n        if i < start_index:\n            equity.append({"date": date, "equity": round(float(initial_cash), 2)})\n            continue
         op, hi, lo, cl = (float(bar[k]) for k in ("open","high","low","close"))
         if qty:
             stop, target = entry*(1-stop_pct), entry*(1+target_pct)
@@ -64,7 +64,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
         close_position(str(rows[-1]["date"]), float(rows[-1]["close"]), "end_of_test")
         equity[-1]["equity"] = round(cash, 2)
 
-    first_fill = float(rows[0]["open"]) * (1 + slippage_bps/10_000)
+    first_fill = float(rows[start_index]["open"]) * (1 + slippage_bps/10_000)
     last_fill = float(rows[-1]["close"]) * (1 - slippage_bps/10_000)
     benchmark_qty = initial_cash / (first_fill * (1 + commission_bps/10_000))
     benchmark_final = benchmark_qty * last_fill * (1 - commission_bps/10_000)
@@ -80,7 +80,7 @@ def run_backtest(rows: list[dict], initial_cash: float = 10_000.0,
             "profit_factor": _profit_factor(trades),
             "cost_assumption_bps_per_side": commission_bps+slippage_bps,
             "trades": trades, "equity_curve": equity,
-            "warning": "Illustrative daily-bar simulation; not a forecast. No survivorship-bias, corporate-action, tax or intraday-fill guarantee."}
+            "evaluation_start_index": start_index,\n            "warning": "Illustrative daily-bar simulation; not a forecast. No survivorship-bias, corporate-action, tax or intraday-fill guarantee."}
 
 def _max_drawdown(points):
     peak, worst = 0.0, 0.0

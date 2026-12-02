@@ -788,6 +788,8 @@ def main(argv=None):
         if not isinstance(orders, list) or not orders:
             raise RiskError("no orders in %s" % a.orders)
         cfg = read_json(a.config, "config", required=False) or {}
+        if cfg.get("broker", "simulation") != "simulation" or cfg.get("paper", True) is not True:
+            raise RiskError("ALTMASH supports simulation mode only: set broker to simulation and paper to true")
         portfolio = read_json(a.portfolio, "portfolio", required=False)
         pdoc = read_json(a.prices, "prices", required=False) or {}
         prices, times = load_prices(pdoc)
